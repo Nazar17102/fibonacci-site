@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Числа Фібоначчі — Генератор і золота спіраль</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <nav class="topbar" aria-label="Навігація">
+    <div class="container topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">φ</span>
+        <span class="brand-name">Числа Фібоначчі</span>
+      </a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Перемкнути тему" aria-pressed="false">
+        <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+        <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        <span class="theme-label">Тема</span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>Золотий перетин · φ ≈ 1.6180339…</span>
+        </div>
+        <h1>Числа Фібоначчі</h1>
+        <p class="hero-subtitle">
+          Кожне наступне число дорівнює сумі двох попередніх — проста рекурентна формула, що породжує гармонійну спіраль.
+        </p>
+        <div class="formula-pill" aria-label="Формула Фібоначчі">
+          <code>F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub></code>
+          <span class="formula-sep" aria-hidden="true">·</span>
+          <code>F<sub>0</sub> = 0, F<sub>1</sub> = 1</code>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Діаграма золотої спіралі Фібоначчі">
+        <div class="spiral-frame">
+          <div class="spiral-header">
+            <span class="spiral-title">Золота спіраль</span>
+            <span id="spiral-active-label" class="spiral-badge">1, 1, 2, 3, 5, 8, 13, 21</span>
+          </div>
+          <svg id="spiral-svg" viewBox="-25 -6 36 23" role="img" aria-labelledby="spiral-svg-title">
+            <title id="spiral-svg-title">Побудова золотої спіралі з квадратів Фібоначчі</title>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <section class="card generator-card" aria-labelledby="generator-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="generator-heading">Генератор послідовності</h2>
+          <p class="card-desc">Обчислює точні значення до 1000-го елемента з підтримкою великих цілих чисел.</p>
+        </div>
+      </div>
+
+      <form id="fib-form" novalidate>
+        <label for="count" class="field-label">Скільки чисел показати? <span class="hint">(від 1 до 1000)</span></label>
+        <div class="row">
+          <div class="input-wrap">
+            <input id="count" type="number" value="10" min="1" max="1000" step="1"
+                   inputmode="numeric" aria-describedby="error">
+          </div>
+          <button type="submit" class="btn-primary">Показати</button>
+        </div>
+
+        <div class="presets" role="group" aria-label="Швидкий вибір кількості">
+          <span class="presets-label">Швидко:</span>
+          <button type="button" class="preset-btn" data-count="8">8</button>
+          <button type="button" class="preset-btn" data-count="13">13</button>
+          <button type="button" class="preset-btn" data-count="21">21</button>
+          <button type="button" class="preset-btn" data-count="55">55</button>
+          <button type="button" class="preset-btn" data-count="100">100</button>
+        </div>
+      </form>
+
+      <p id="error" class="error" role="alert"></p>
+
+      <div id="stats" class="stats-grid" aria-live="polite">
+        <div class="stat-box">
+          <span class="stat-label">Елементів</span>
+          <strong id="stat-count" class="stat-value">10</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Останнє число</span>
+          <strong id="stat-last" class="stat-value">34</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Відношення F<sub>n−1</sub> / F<sub>n−2</sub></span>
+          <strong id="stat-ratio" class="stat-value">1.619047</strong>
+        </div>
+      </div>
+
+      <div id="result-toolbar" class="result-toolbar">
+        <span class="result-title">Послідовність</span>
+        <button id="copy-btn" type="button" class="btn-secondary">Копіювати</button>
+      </div>
+
+      <ol id="result" role="list" aria-live="polite"></ol>
+    </section>
+
+    <section class="info-grid" aria-label="Теорія послідовності">
+      <article class="card info-card">
+        <div class="info-icon" aria-hidden="true">01</div>
+        <h2>Як це працює</h2>
+        <p>
+          Послідовність починається з <code>0</code> і <code>1</code>: <strong>0, 1, 1, 2, 3, 5, 8, 13…</strong>
+          Кожен наступний член утворюється додаванням двох попередніх чисел.
+        </p>
+      </article>
+
+      <article class="card info-card">
+        <div class="info-icon" aria-hidden="true">φ</div>
+        <h2>Зв’язок із золотим перетином</h2>
+        <p>
+          Із зростанням індексу відношення сусідніх чисел дедалі точніше наближається до числа <strong>φ ≈ 1.618034</strong>,
+          яке визначає пропорції золотої спіралі.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Nazarii Moroz</p>
+      <p class="footer-note">0 · 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21 · 34</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
